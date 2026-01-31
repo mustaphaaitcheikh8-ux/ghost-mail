@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GHOST_MAIL_v7</title>
+    <style>
+        body { background: #000; color: #00ff41; font-family: monospace; text-align: center; padding: 15px; }
+        .box { border: 1px solid #00ff41; padding: 20px; background: #0a0a0a; max-width: 400px; margin: auto; }
+        #addr { font-size: 1.1em; color: #fff; margin: 15px 0; border: 1px dashed #00ff41; padding: 10px; word-break: break-all; }
+        button { background: #00ff41; color: #000; border: none; padding: 12px; font-weight: bold; cursor: pointer; width: 100%; }
+        #inbox { margin-top: 20px; text-align: right; border-top: 1px solid #222; padding-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h3>[ نظام بريد الشبح ]</h3>
+        <div id="addr">جاري جلب العنوان...</div>
+        <button onclick="location.reload()">هوية جديدة</button>
+        <div id="inbox">بانتظار وصول الرسائل...</div>
+    </div>
+
+    <script>
+        const API = "https://www.1secmail.com/api/v1/";
+        let u, d;
+
+        // جلب الإيميل فوراً
+        fetch(API + "?action=genRandomMailbox&count=1")
+            .then(res => res.json())
+            .then(data => {
+                [u, d] = data[0].split('@');
+                document.getElementById('addr').innerText = data[0];
+                // الفحص التلقائي كل 5 ثواني
+                setInterval(() => {
+                    fetch(`${API}?action=getMessages&login=${u}&domain=${d}`)
+                        .then(r => r.json())
+                        .then(mails => {
+                            if(mails.length > 0) {
+                                document.getElementById('inbox').innerHTML = mails.map(m => 
+                                    `<div style="margin-bottom:10px;"><b>من: ${m.from}</b><br>${m.subject}</div><hr>`
+                                ).join('');
+                            }
+                        });
+                }, 5000);
+            });
+    </script>
+</body>
+</html>
